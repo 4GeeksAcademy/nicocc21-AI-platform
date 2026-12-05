@@ -61,6 +61,7 @@ services:
     volumes:
       - ./uis/website/:/app/
       - /app/node_modules/
+      - ./data/restaurant-menu.json:/app/data/restaurant-menu.json:ro
     networks:
       - brasaland-net
 

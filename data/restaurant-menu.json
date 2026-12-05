@@ -1,0 +1,10 @@
+[
+  { "name": "Churrasco Brasaland", "description": "Papas fritas, chimichurri y ensalada de vegetales frescos", "price": 48000 },
+  { "name": "Punta de anca", "description": "A la parrilla con guacamole, tomate asado y verduras salteadas", "price": 52000 },
+  { "name": "Costillas BBQ", "description": "Glaseadas con salsa de la casa, papás rústicas y coleslaw", "price": 46000 },
+  { "name": "Picaña", "description": "Corte premium con yuca crocante, ensalada de lechuga y tomate", "price": 58000 },
+  { "name": "Entrecot", "description": "Acompañado de vegetales asados, papas criollas y chimichurri", "price": 54000 },
+  { "name": "Media tabla Brasaland", "description": "Degustación de tres cortes con guarniciones variadas, ideal para dos", "price": 82000 },
+  { "name": "Pechuga a la brasa", "description": "Marinada en hierbas, con ensalada de repollo morado y maíz tostado", "price": 38000 },
+  { "name": "Cerdo BBQ", "description": "Costilla de cerdo glaseada, papas rusticas y vegetales a la parrilla", "price": 44000 }
+]

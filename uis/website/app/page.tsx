@@ -1,157 +1,72 @@
-const sedes = [
-  { ciudad: "Bogotá", pais: "Colombia" },
-  { ciudad: "Medellín", pais: "Colombia" },
-  { ciudad: "Cali", pais: "Colombia" },
-  { ciudad: "Barranquilla", pais: "Colombia" },
-  { ciudad: "Cartagena", pais: "Colombia" },
-  { ciudad: "Bucaramanga", pais: "Colombia" },
-  { ciudad: "Pereira", pais: "Colombia" },
-  { ciudad: "Miami", pais: "Estados Unidos" },
-  { ciudad: "Orlando", pais: "Estados Unidos" },
-  { ciudad: "Tampa", pais: "Estados Unidos" },
+const menu = [
+  { name: "Churrasco Brasaland", description: "300 g de carne de res a la parrilla, papas fritas, chimichurri y ensalada de vegetales frescos", price: 62000 },
+  { name: "Punta de anca", description: "350 g de punta de anca, a la parrilla con guacamole, tomate asado y verduras salteadas", price: 72000 },
+  { name: "Costillas BBQ", description: "400 g de costillas de cerdo glaseadas con salsa de la casa, papás rústicas y coleslaw", price: 59000 },
+  { name: "Picaña", description: "350 g de picaña, corte premium con yuca crocante, ensalada de lechuga y tomate", price: 78000 },
+  { name: "Entrecot", description: "300 g de entrecot, acompañado de vegetales asados, papas criollas y chimichurri", price: 72000 },
+  { name: "Media tabla Brasaland", description: "500 g de degustación de tres cortes con guarniciones variadas, ideal para dos personas", price: 105000 },
+  { name: "Pechuga a la brasa", description: "250 g de pechuga de pollo marinada en hierbas, con ensalada de repollo morado y maíz tostado", price: 52000 },
+  { name: "Cerdo BBQ", description: "350 g de costilla de cerdo glaseada, papas rústicas y vegetales a la parrilla", price: 58000 },
+  { name: "Parrillada familiar Brasaland", description: "1.5 kg de parrillada variada: punta de anca, churrasco, costillas, picaña, pechuga y cerdo BBQ con guarniciones para toda la mesa: papas rústicas, yuca crocante, guacamole, chimichurri, vegetales asados, maíz tostado, ensalada de repollo morado y arepas de maíz. ¡Para 5 personas!", price: 200000 },
 ];
 
-const beneficios = [
-  {
-    titulo: "Carnes seleccionadas",
-    descripcion:
-      "Trabajamos con los mejores cortes, marinados por horas y cocinados a la perfección sobre brasas de carbón natural.",
-    icono: "🔥",
-  },
-  {
-    titulo: "14 sedes",
-    descripcion:
-      "Desde Bogotá hasta Miami, Brasaland está presente en las principales ciudades de Colombia y Estados Unidos.",
-    icono: "🌎",
-  },
-  {
-    titulo: "Experiencia completa",
-    descripcion:
-      "No solo comes bien — vives una experiencia. Ambiente, servicio y sabor que te hacen volver.",
-    icono: "⭐",
-  },
-];
-
-const pasos = [
-  { numero: "01", titulo: "Elige tu sede", descripcion: "Encuentra la Brasaland más cercana entre nuestras 14 ubicaciones." },
-  { numero: "02", titulo: "Reserva tu mesa", descripcion: "Agenda por WhatsApp o desde nuestra web en segundos." },
-  { numero: "03", titulo: "Disfruta", descripcion: "Disfruta de carnes a la brasa, bebidas artesanales y un ambiente inigualable." },
-];
+const prices = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
 
 export default function Home() {
   return (
-    <div className="bg-stone-100 text-zinc-900 antialiased">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-amber-200 bg-stone-50/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <a href="#inicio" className="flex items-center gap-3" aria-label="Inicio Brasaland">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-red-700 to-amber-500 font-extrabold text-white">
-              B
-            </span>
-            <span className="text-xl font-black tracking-tight">Brasaland</span>
-          </a>
-          <nav aria-label="Navegación principal" className="hidden md:block">
-            <ul className="items-center gap-6 text-sm font-semibold md:flex">
-              <li><a className="transition hover:text-amber-700" href="#beneficios">Beneficios</a></li>
-              <li><a className="transition hover:text-amber-700" href="#como-funciona">Cómo funciona</a></li>
-              <li><a className="transition hover:text-amber-700" href="#sedes">Sedes</a></li>
-              <li><a className="transition hover:text-amber-700" href="#reservas">Reservas</a></li>
-            </ul>
-          </nav>
-        </div>
+    <div className="site-shell">
+      <header className="site-header">
+        <a className="brand" href="#inicio" aria-label="Brasaland, inicio">BRASALAND<span>.</span></a>
+        <nav className="navigation" aria-label="Navegación principal">
+          <a href="#inicio">Inicio</a><a href="#nosotros">Sobre nosotros</a><a href="#carta">Carta</a><a href="#contacto">Contacto</a>
+        </nav>
+        <a className="header-link" href="mailto:hola@brasaland.com?subject=Reserva">Reservar mesa <span aria-hidden="true">↗</span></a>
       </header>
-
-      <main id="contenido">
-        {/* Hero */}
-        <section id="inicio" className="relative overflow-hidden bg-gradient-to-br from-stone-950 via-red-950 to-stone-900 py-24 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Cadena de restaurantes</p>
-            <h1 className="mt-4 text-4xl font-black leading-tight sm:text-6xl">
-              Sabor a la brasa<br />en <span className="text-amber-400">14 sedes</span>
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg text-stone-300">
-              Brasaland combina carnes seleccionadas, cocción sobre brasas de carbón natural y una experiencia
-              que te hace volver. Desde Bogotá hasta Miami.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <a href="#reservas" className="rounded-full bg-gradient-to-r from-red-700 to-amber-600 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:from-red-800 hover:to-amber-700">
-                Reserva tu mesa
-              </a>
-              <a href="#sedes" className="rounded-full border border-stone-600 px-6 py-3 text-sm font-bold text-stone-200 transition hover:border-amber-400 hover:text-amber-300">
-                Ver sedes
-              </a>
+      <main>
+        <section className="hero" id="inicio">
+          <img className="hero-image" src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1800&q=80" alt="Carnes y acompañamientos a la parrilla" fetchPriority="high" />
+          <div className="hero-shade" />
+          <div className="hero-content"><p className="eyebrow light">Fuego, sabor y buena compañía</p><h1>Brasaland</h1><p className="hero-description">La buena mesa comienza en la brasa.</p><a className="action action-light" href="#carta">Explorar la carta <span aria-hidden="true">↗</span></a></div>
+          <p className="hero-note">Medellín <span> / </span> Miami</p>
+        </section>
+        <section className="intro section-wrap" id="nosotros">
+          <div><p className="eyebrow">A nuestra manera</p><h2>El fuego nos reúne.</h2></div>
+          <div className="intro-copy"><p>Cortes seleccionados, parrilla encendida y una mesa para compartir. Así disfrutamos cada encuentro en Brasaland.</p><a className="text-link" href="#contacto">Encuentra tu sede <span aria-hidden="true">↗</span></a></div>
+        </section>
+        <section className="food-section" aria-labelledby="food-heading">
+          <div className="section-wrap food-heading"><div><p className="eyebrow">Directo de la parrilla</p><h2 id="food-heading">Para abrir el apetito.</h2></div><a className="text-link" href="#carta">Ver la carta <span aria-hidden="true">↗</span></a></div>
+          <div className="food-grid section-wrap">
+            <figure><img src="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1100&q=80" alt="Corte de carne servido con guarnición" loading="lazy" /><figcaption>Buenos cortes <span>01 / 03</span></figcaption></figure>
+            <figure><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80" alt="Plato preparado a la parrilla" loading="lazy" /><figcaption>Al fuego <span>02 / 03</span></figcaption></figure>
+            <figure><img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80" alt="Carne a la parrilla lista para compartir" loading="lazy" /><figcaption>Para compartir <span>03 / 03</span></figcaption></figure>
+          </div>
+        </section>
+        <section className="menu-section" id="carta">
+          <div className="section-wrap menu-layout">
+            <div className="menu-heading"><p className="eyebrow light">Para disfrutar sin prisa</p><h2>Nuestra<br />carta.</h2><p>El sabor de la brasa, servido a tu mesa.</p></div>
+            <div><div className="menu-label"><span>De la parrilla</span><span>Precio</span></div>
+              {menu.map((item) => <article className="menu-item" key={item.name}><div><h3>{item.name}</h3><p>{item.description}</p></div><strong>{prices.format(item.price)}</strong></article>)}
+              <p className="menu-disclaimer">Precios de referencia en pesos colombianos.</p>
             </div>
           </div>
         </section>
-
-        {/* Beneficios */}
-        <section id="beneficios" className="py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-black tracking-tight">¿Por qué Brasaland?</h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {beneficios.map((b) => (
-                <article key={b.titulo} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-                  <span className="text-4xl">{b.icono}</span>
-                  <h3 className="mt-4 text-lg font-bold">{b.titulo}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-stone-600">{b.descripcion}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Cómo funciona */}
-        <section id="como-funciona" className="bg-stone-950 py-20 text-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-black tracking-tight">Cómo funciona</h2>
-            <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {pasos.map((p) => (
-                <article key={p.numero} className="rounded-2xl border border-stone-800 bg-stone-900 p-6">
-                  <span className="text-5xl font-black text-amber-500/30">{p.numero}</span>
-                  <h3 className="mt-4 text-lg font-bold">{p.titulo}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-stone-400">{p.descripcion}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Sedes */}
-        <section id="sedes" className="py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-black tracking-tight">Nuestras 14 sedes</h2>
-            <p className="mt-3 max-w-2xl text-stone-600">
-              Brasaland está presente en las principales ciudades de Colombia y en el sur de Florida.
-            </p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-              {sedes.map((s, i) => (
-                <div key={i} className="rounded-xl border border-stone-200 bg-white p-4 text-center shadow-sm transition hover:border-amber-400 hover:shadow-md">
-                  <p className="text-sm font-bold">{s.ciudad}</p>
-                  <p className="text-xs text-stone-500">{s.pais}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Reservas */}
-        <section id="reservas" className="bg-gradient-to-br from-red-900 to-amber-800 py-20 text-white">
-          <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-black tracking-tight">Reserva tu mesa</h2>
-            <p className="mt-3 text-lg text-red-100">Disponible en todas nuestras 14 sedes.</p>
-            <a
-              href="#"
-              className="mt-8 inline-block rounded-full bg-white px-8 py-3 text-sm font-bold text-red-900 shadow-lg transition hover:bg-stone-100"
-            >
-              Reservar ahora
-            </a>
-          </div>
+        <section className="contact-section section-wrap" id="contacto">
+          <div><p className="eyebrow">Nos vemos pronto</p><h2>Siempre hay un lugar<br />en la mesa.</h2></div>
+          <div><p>¿Quieres reservar o saber más sobre nuestras sedes?</p><a className="action action-dark" href="mailto:hola@brasaland.com?subject=Reserva">Escríbenos <span aria-hidden="true">↗</span></a></div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-stone-200 bg-stone-50 py-8 text-center text-xs text-stone-500">
-        <p>© 2026 Brasaland. Todos los derechos reservados.</p>
+      <footer className="footer">
+        <div className="section-wrap footer-grid">
+          <div><a className="brand footer-brand" href="#inicio">BRASALAND<span>.</span></a><p>La buena mesa comienza en la brasa.</p></div>
+          <div><h2>Encuéntranos</h2><a href="https://www.google.com/maps/search/?api=1&query=Brasaland+Medellin" target="_blank" rel="noreferrer">Medellín, Colombia ↗</a><a href="https://www.google.com/maps/search/?api=1&query=Brasaland+Miami" target="_blank" rel="noreferrer">Miami, Estados Unidos ↗</a></div>
+          <div><h2>Contacto</h2><a href="mailto:hola@brasaland.com">hola@brasaland.com</a><a href="mailto:hola@brasaland.com?subject=Trabaja%20con%20nosotros">Trabaja con nosotros ↗</a></div>
+          <div><h2>Síguenos</h2><div className="social-icons"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v12/icons/instagram.svg" alt="" /></a><a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v12/icons/facebook.svg" alt="" /></a></div></div>
+        </div>
+        <div className="section-wrap footer-bottom"><span>© 2026 Brasaland</span><a href="#inicio">Volver arriba ↑</a></div>
       </footer>
     </div>
   );
