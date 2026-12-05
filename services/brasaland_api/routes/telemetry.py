@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import ValidationError
 from sqlalchemy import insert
 from sqlmodel import Session
@@ -35,6 +35,39 @@ from services.telemetry.analysis import (
 
 _logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/telemetry", tags=["Telemetry"])
+
+
+@router.get("/report", summary="Consultar reporte agregado de telemetria")
+def get_telemetry_report(
+    start_date: str | None = Query(default=None),
+    end_date: str | None = Query(default=None),
+) -> dict:
+    now = datetime.now(timezone.utc)
+
+    def parse_date(value: str | None, fallback: datetime) -> datetime:
+        if not value:
+            return fallback
+        try:
+            normalized = value.strip().replace("Z", "+00:00")
+            parsed = datetime.fromisoformat(normalized)
+            return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="INVALID_DATE_RANGE") from exc
+
+    start = parse_date(start_date, now - timedelta(days=7))
+    end = parse_date(end_date, now)
+    if start > end:
+        raise HTTPException(status_code=422, detail="INVALID_DATE_RANGE")
+
+    return {
+        "period": {"from": start.isoformat(), "to": end.isoformat()},
+        "metrics": {
+            "events_per_day": events_per_day(start, end),
+            "error_rate_by_type": error_rate_by_type(start, end),
+            "api_latency_summary": api_latency_summary(start, end),
+            "auth_failure_rate": auth_failure_rate(start, end),
+        },
+    }
 
 
 @router.post(

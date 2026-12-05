@@ -78,6 +78,14 @@ services:
       - ./:/app/
       - /app/uis/backoffice/node_modules/
     working_dir: /app/uis/backoffice
+    environment:
+      AUTH_BACKEND_BASE_URL: http://backend:8001
+      INCIDENTS_BACKEND_BASE_URL: http://backend:8001
+      INVENTORY_BACKEND_BASE_URL: http://backend:8001
+      SSE_BACKEND_BASE_URL: http://backend:8001
+      SUPPLIERS_BACKEND_BASE_URL: http://backend:8001
+      NEXT_PUBLIC_API_BASE: /api
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:8001
     env_file: .env
     depends_on:
       - backend

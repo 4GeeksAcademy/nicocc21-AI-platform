@@ -94,14 +94,20 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-amber-200">Inventario</h2>
-          <p className="text-sm text-stone-400">
+          <p className="text-sm text-stone-300">
             {products.length} producto{products.length !== 1 ? "s" : ""} registrado
             {products.length !== 1 ? "s" : ""}
           </p>
         </div>
+        <a
+          href="/"
+          className="shrink-0 rounded-lg border border-stone-600 bg-stone-800 px-4 py-2 text-sm font-bold text-white transition hover:border-amber-400 hover:text-amber-300"
+        >
+          Volver al menú principal
+        </a>
       </div>
 
       {products.length === 0 ? (
@@ -109,10 +115,10 @@ export default function ProductsPage() {
           <p className="text-stone-400">No hay productos registrados en el inventario.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-stone-700">
+        <div className="overflow-x-auto rounded-xl border border-stone-700 bg-stone-950">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-stone-700 bg-stone-900">
-              <tr className="text-stone-400">
+              <tr className="text-stone-200">
                 <th className="px-4 py-3 font-semibold">Nombre</th>
                 <th className="px-4 py-3 font-semibold">SKU</th>
                 <th className="px-4 py-3 font-semibold">Categoría</th>
@@ -134,11 +140,11 @@ export default function ProductsPage() {
                   <td className="px-4 py-3 font-medium text-stone-100">
                     {item.name}
                   </td>
-                  <td className="px-4 py-3 text-stone-400">{item.sku}</td>
-                  <td className="px-4 py-3 text-stone-300">{item.category}</td>
-                  <td className="px-4 py-3 text-stone-300">{item.country}</td>
-                  <td className="px-4 py-3 text-stone-300">{item.unit}</td>
-                  <td className="px-4 py-3 text-right font-bold text-stone-100">
+                  <td className="px-4 py-3 text-white">{item.sku}</td>
+                  <td className="px-4 py-3 text-white">{item.category}</td>
+                  <td className="px-4 py-3 text-white">{item.country}</td>
+                  <td className="px-4 py-3 text-white">{item.unit}</td>
+                  <td className="px-4 py-3 text-right font-bold text-white">
                     {item.current_stock}
                   </td>
                   <td className="px-4 py-3">

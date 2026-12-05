@@ -80,8 +80,14 @@ export function useWebSocketChat(
   const apiBaseUrl =
     rawApiBaseUrl ??
     (typeof window !== "undefined"
-      ? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8001"
-      : "http://localhost:8001");
+      ? (() => {
+          const { hostname, protocol } = window.location;
+          if (hostname === "localhost" || hostname === "127.0.0.1") {
+            return `${protocol === "https:" ? "https:" : "http:"}//127.0.0.1:8001`;
+          }
+          return `${protocol === "https:" ? "https:" : "http:"}//${hostname.replace(/-3001\./, "-8001.")}`;
+        })()
+      : "http://backend:8001");
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isConnected, setIsConnected] = useState(false);

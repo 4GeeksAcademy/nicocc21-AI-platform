@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const AUTH_BACKEND_BASE_URL =
-  process.env.AUTH_BACKEND_BASE_URL ?? "http://127.0.0.1:8001";
+  process.env.AUTH_BACKEND_BASE_URL ?? "http://backend:8001";
 
 const nextConfig: NextConfig = {
   async headers() {
