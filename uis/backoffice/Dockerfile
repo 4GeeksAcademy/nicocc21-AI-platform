@@ -5,7 +5,7 @@ WORKDIR /app/uis/backoffice
 
 # Copiar package.json e instalar dependencias en build time
 COPY package.json ./
-RUN npm install --no-audit --no-fund
+RUN npm install --legacy-peer-deps --no-audit --no-fund
 
 # Exponer puerto de desarrollo
 EXPOSE 3001

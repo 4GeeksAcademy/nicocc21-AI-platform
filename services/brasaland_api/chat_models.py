@@ -48,7 +48,7 @@ class ChatSession(SQLModel, table=True):
         description="Identificador del agente (siempre 'manager_support')",
     )
     user_id: Optional[int] = Field(
-        default=None, foreign_key="users.id",
+        default=None,
         description="ID del usuario (encargado de local) que chatea",
     )
     location_id: Optional[str] = Field(

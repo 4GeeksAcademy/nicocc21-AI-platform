@@ -107,4 +107,4 @@ El backend declara sus dependencias Python en `pyproject.toml`; cada app en `uis
 | `tests/pipelines/test_agent_graph.py` | ✅ Creado | Estructura, enrutamiento, checkpoints y endpoints (con mocks) |
 | `tests/pipelines/test_agent_evals.py` | ✅ Creado | 5 evals sobre traces grabados (orden, anclaje x2, sin contexto, pregunta vacía) |
 
-Pendiente: Parte 2 (nuevas tools como nodos). `services/Dockerfile` no copia `data/pipelines/`, por lo que la imagen Docker aún no incluye el RAG.
+Pendiente: Parte 2 (nuevas tools como nodos). `services/Dockerfile` copia `data/pipelines/` para incluir el RAG en la imagen Docker.

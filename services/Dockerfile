@@ -19,10 +19,16 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el código de la API
 COPY services/brasaland_api/ ./services/brasaland_api/
+# Telemetría
+COPY services/telemetry/ ./services/telemetry/
+# Reporting
+COPY services/reporting/ ./services/reporting/
 COPY services/__init__.py ./services/__init__.py
 COPY packages/ ./packages/
 COPY docs/telemetry/event-schemas.json ./docs/telemetry/event-schemas.json
 COPY data/locations.json ./data/locations.json
+COPY data/pipelines/ ./data/pipelines/
+COPY data/process/ ./data/process/
 
 # Script de arranque
 COPY services/start.sh /start.sh
