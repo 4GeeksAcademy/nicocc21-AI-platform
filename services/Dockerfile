@@ -29,6 +29,7 @@ COPY docs/telemetry/event-schemas.json ./docs/telemetry/event-schemas.json
 COPY data/locations.json ./data/locations.json
 COPY data/pipelines/ ./data/pipelines/
 COPY data/process/ ./data/process/
+COPY docs/company-knowledge-base/ ./docs/company-knowledge-base/
 
 # Script de arranque
 COPY services/start.sh /start.sh

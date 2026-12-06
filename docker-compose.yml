@@ -39,6 +39,11 @@ services:
       - "127.0.0.1:8000:8000"   # WSGI (incidencias analyze/export)
       - "127.0.0.1:8001:8001"   # FastAPI (auth, suppliers, incidents CRUD, inventory)
     env_file: .env
+    environment:
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      EMBEDDING_MODEL_ID: gemini-embedding-001
+      LLM_MODEL_ID: gemini-2.5-flash
     volumes:
       - ./services/brasaland_api/:/app/services/brasaland_api/
       - ./packages/:/app/packages/

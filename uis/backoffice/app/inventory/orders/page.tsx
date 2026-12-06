@@ -28,17 +28,29 @@ export default function OrdersHistoryPage() {
   }, [loadOrders]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-extrabold text-amber-200">
-            Historial de órdenes
-          </h2>
-          <p className="text-sm text-stone-400">
-            Todas las entradas y salidas de inventario registradas.
-          </p>
-        </div>
-        <div className="flex gap-3">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <header className="rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-stone-900 to-cyan-950 p-8 shadow-2xl shadow-black/40">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
+          Inventario Brasaland
+        </p>
+        <h1 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
+          Historial de órdenes
+        </h1>
+        <p className="mt-4 max-w-3xl text-sm text-stone-300 sm:text-base">
+          Todas las entradas y salidas de inventario registradas.
+        </p>
+      </header>
+
+      <nav className="mt-6 flex flex-wrap gap-3 text-sm">
+        <Link
+          href="/"
+          className="rounded-full border border-stone-700 px-4 py-2 text-stone-200 transition hover:border-cyan-300 hover:text-cyan-200"
+        >
+          Volver al panel principal
+        </Link>
+      </nav>
+
+      <div className="flex flex-wrap gap-3">
           <Link
             href="/inventory/orders/inbound"
             className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-600"
@@ -51,7 +63,6 @@ export default function OrdersHistoryPage() {
           >
             + Salida
           </Link>
-        </div>
       </div>
 
       {loading && (

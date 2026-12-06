@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         source: "/api/auth/:path*",
         destination: `${AUTH_BACKEND_BASE_URL}/auth/:path*`,
       },
+      {
+        source: "/ws/chat/:path*",
+        destination: `${AUTH_BACKEND_BASE_URL}/ws/chat/:path*`,
+      },
     ];
   },
 };

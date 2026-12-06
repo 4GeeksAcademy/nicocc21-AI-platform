@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useWebSocketChat } from "./use-websocket-chat";
 
 export default function ChatPage() {
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const {
     messages,
     isConnected,
@@ -12,7 +14,7 @@ export default function ChatPage() {
     sendMessage,
     interruptGeneration,
     connect,
-  } = useWebSocketChat();
+  } = useWebSocketChat({ onError: setConnectionError });
 
   const [inputValue, setInputValue] = useState("");
   const [newSessionId, setNewSessionId] = useState<string | null>(null);
@@ -55,10 +57,10 @@ export default function ChatPage() {
 
   return (
     <div className="min-h-screen bg-stone-950 text-stone-100">
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         {/* Header */}
-        <header className="mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+        <header className="rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-stone-900 to-cyan-950 p-8 shadow-2xl shadow-black/40">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
             Brasaland OPS Console
           </p>
           <h1 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
@@ -69,9 +71,19 @@ export default function ChatPage() {
             incidencias, inventario, personal o recomendaciones operativas. Las respuestas
             se generan en tiempo real.
           </p>
+        </header>
+
+        <nav className="mt-6 flex flex-wrap gap-3 text-sm">
+          <Link
+            href="/"
+            className="rounded-full border border-stone-700 px-4 py-2 text-stone-200 transition hover:border-cyan-300 hover:text-cyan-200"
+          >
+            Volver al panel principal
+          </Link>
+        </nav>
 
           {/* Status bar */}
-          <div className="mt-4 flex flex-wrap items-center gap-4">
+          <div className="my-6 flex flex-wrap items-center gap-4">
             {/* Connection status */}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -105,7 +117,12 @@ export default function ChatPage() {
               + Nueva sesión
             </button>
           </div>
-        </header>
+
+        {connectionError && !isConnected && (
+          <div role="alert" className="mb-6 rounded-lg border border-red-700 bg-red-950 p-4 text-sm text-red-200">
+            {connectionError}
+          </div>
+        )}
 
         {/* Messages area */}
         <div className="mb-6 max-h-[60vh] min-h-[300px] overflow-y-auto rounded-2xl border border-stone-700 bg-stone-900 p-4 sm:p-6">
@@ -113,7 +130,9 @@ export default function ChatPage() {
             <p className="text-center text-sm text-stone-500">
               {isConnected
                 ? "Escribe un mensaje para comenzar la conversación."
-                : "Conectando al asistente…"}
+                : connectionError
+                  ? "No se pudo conectar al asistente."
+                  : "Conectando al asistente…"}
             </p>
           ) : (
             <div className="flex flex-col gap-4">

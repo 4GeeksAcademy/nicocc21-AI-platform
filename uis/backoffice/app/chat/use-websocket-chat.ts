@@ -80,13 +80,7 @@ export function useWebSocketChat(
   const apiBaseUrl =
     rawApiBaseUrl ??
     (typeof window !== "undefined"
-      ? (() => {
-          const { hostname, protocol } = window.location;
-          if (hostname === "localhost" || hostname === "127.0.0.1") {
-            return `${protocol === "https:" ? "https:" : "http:"}//127.0.0.1:8001`;
-          }
-          return `${protocol === "https:" ? "https:" : "http:"}//${hostname.replace(/-3001\./, "-8001.")}`;
-        })()
+      ? window.location.origin
       : "http://backend:8001");
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -186,7 +180,7 @@ export function useWebSocketChat(
     };
 
     ws.onerror = () => {
-      // onclose se dispara después de onerror
+      onError?.("No se pudo conectar al chat. Se intentará reconectar automáticamente.");
     };
   }, [apiBaseUrl, cleanup, onError]);
 
@@ -272,6 +266,27 @@ export function useWebSocketChat(
         const messageId = (data.message_id as string) ?? currentMessageIdRef.current;
         if (sessionIdFromEvent) {
           setSessionId(sessionIdFromEvent);
+        }
+        if (data.status === "error") {
+          const errorMessage = "No se pudo generar la respuesta. Revisa la configuración del modelo de IA y del servicio de documentos en el backend.";
+          setMessages((prev) => {
+            const existingMessage = prev.find((message) => message.id === messageId);
+            if (existingMessage) {
+              return prev.map((message) =>
+                message.id === messageId
+                  ? { ...message, content: errorMessage, status: "completed" as const }
+                  : message,
+              );
+            }
+            return [...prev, {
+              id: messageId ?? nextMessageId(),
+              role: "assistant" as const,
+              content: errorMessage,
+              status: "completed" as const,
+              timestamp: new Date().toISOString(),
+            }];
+          });
+          break;
         }
         // Marcar mensaje como completado
         setMessages((prev) => {

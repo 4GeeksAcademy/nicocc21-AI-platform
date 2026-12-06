@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { fetchProducts } from "../lib";
 import type { Ingredient } from "../types";
 
@@ -93,22 +94,28 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-amber-200">Inventario</h2>
-          <p className="text-sm text-stone-300">
-            {products.length} producto{products.length !== 1 ? "s" : ""} registrado
-            {products.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-        <a
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <header className="rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-stone-900 to-cyan-950 p-8 shadow-2xl shadow-black/40">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">
+          Inventario Brasaland
+        </p>
+        <h1 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
+          Gestión de productos
+        </h1>
+        <p className="mt-4 max-w-3xl text-sm text-stone-300 sm:text-base">
+          {products.length} producto{products.length !== 1 ? "s" : ""} registrado
+          {products.length !== 1 ? "s" : ""}
+        </p>
+      </header>
+
+      <nav className="mt-6 flex flex-wrap gap-3 text-sm">
+        <Link
           href="/"
-          className="shrink-0 rounded-lg border border-stone-600 bg-stone-800 px-4 py-2 text-sm font-bold text-white transition hover:border-amber-400 hover:text-amber-300"
+          className="rounded-full border border-stone-700 px-4 py-2 text-stone-200 transition hover:border-cyan-300 hover:text-cyan-200"
         >
-          Volver al menú principal
-        </a>
-      </div>
+          Volver al panel principal
+        </Link>
+      </nav>
 
       {products.length === 0 ? (
         <div className="rounded-xl border border-stone-700 bg-stone-900 p-8 text-center">
