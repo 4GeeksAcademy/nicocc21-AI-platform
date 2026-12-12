@@ -42,8 +42,26 @@ h2 { margin: 0; font-size: 3rem; line-height: 1.08; }
 .food-grid img { height: 360px; object-fit: cover; }
 .food-grid figcaption { display: flex; justify-content: space-between; gap: 8px; padding-top: 12px; font-size: .8rem; font-weight: 750; }
 .food-grid figcaption span { color: #68756c; font-weight: 400; }
-.menu-section { background: #202c26; color: white; padding: 100px 0; }
-.menu-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 12%; }
+.menu-section {
+  position: relative;
+  isolation: isolate;
+  background-color: #202c26;
+  color: white;
+  padding: 100px 0;
+}
+.menu-section::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(20, 31, 25, .58), rgba(20, 31, 25, .66)),
+    url("/images/brasaland-menu.jpg");
+  background-position: center, center 52%;
+  background-size: cover;
+  content: "";
+  filter: saturate(.62) brightness(.76);
+}
+.menu-layout { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12%; }
 .menu-heading h2 { font-size: 4rem; }
 .menu-heading > p:last-child { color: #bfcbc0; margin-top: 26px; }
 .menu-label, .menu-item { display: flex; justify-content: space-between; gap: 20px; }
