@@ -45,7 +45,17 @@ def event_context(request: Request | None, user_id: str | None) -> EventContext:
 def locations() -> list[dict[str, object]]:
     path = Path(__file__).resolve().parents[2] / "data" / "locations.json"
     with path.open(encoding="utf-8") as source:
-        return json.load(source)
+        configured_locations = json.load(source)
+
+    directory_path = Path(__file__).with_name("location_directory.json")
+    with directory_path.open(encoding="utf-8") as source:
+        directory = json.load(source)
+    display_data = {item["code"]: item for item in directory["locations"]}
+
+    return [
+        {**location, **display_data.get(str(location["code"]), {})}
+        for location in configured_locations
+    ]
 
 
 def location_for(location_id: int) -> dict[str, object]:

@@ -73,8 +73,9 @@ def _get_or_create_session(
         session = db_session.get(ChatSession, session_id)
         if session:
             if session.status == "closed":
-                # Si está cerrada, crear una nueva
-                pass
+                # Una sesión cerrada no se reutiliza: el nuevo registro
+                # necesita un ID distinto al de la fila existente.
+                session_id = str(uuid4())
             else:
                 return session
 
@@ -137,7 +138,7 @@ async def chat_websocket(
         chat_session = _get_or_create_session(resolved_session_id, user, db_session)
         sid = chat_session.session_id
 
-        if session_id == "new":
+        if sid != session_id:
             # Enviar el session_id real al cliente
             await _send_event(websocket, "session_created", {
                 "session_id": sid,

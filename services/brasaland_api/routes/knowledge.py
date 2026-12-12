@@ -16,7 +16,7 @@ import logging
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from data.pipelines.rag import query as rag_query
+from services.brasaland_api.rag_pipeline import query as rag_query
 
 _logger = logging.getLogger(__name__)
 

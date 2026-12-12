@@ -43,7 +43,7 @@ services:
       QDRANT_HOST: qdrant
       QDRANT_PORT: "6333"
       EMBEDDING_MODEL_ID: gemini-embedding-001
-      LLM_MODEL_ID: gemini-2.5-flash
+      LLM_MODEL_ID: gemini-3.1-flash-lite
     volumes:
       - ./services/brasaland_api/:/app/services/brasaland_api/
       - ./packages/:/app/packages/

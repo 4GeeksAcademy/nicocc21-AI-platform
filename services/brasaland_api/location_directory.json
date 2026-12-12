@@ -1,0 +1,19 @@
+{
+  "demo_data": true,
+  "locations": [
+    {"code": "L01", "display_name": "Brasaland Bogota Zona T", "address": "Calle 82 No. 12-41", "is_demo": true},
+    {"code": "L02", "display_name": "Brasaland Medellin Parque Lleras", "address": "Carrera 37A No. 8A-50", "is_demo": true},
+    {"code": "L03", "display_name": "Brasaland Cali Granada", "address": "Avenida 9N No. 14-20", "is_demo": true},
+    {"code": "L04", "display_name": "Brasaland Barranquilla Alto Prado", "address": "Carrera 53 No. 79-160", "is_demo": true},
+    {"code": "L05", "display_name": "Brasaland Cartagena Bocagrande", "address": "Carrera 2 No. 7-26", "is_demo": true},
+    {"code": "L06", "display_name": "Brasaland Bucaramanga Cabecera", "address": "Carrera 35 No. 48-19", "is_demo": true},
+    {"code": "L07", "display_name": "Brasaland Pereira Circunvalar", "address": "Avenida 30 de Agosto No. 42-15", "is_demo": true},
+    {"code": "L08", "display_name": "Brasaland Miami Downtown", "address": "Calle 54 / NW 54th Street No. 100", "aliases": ["Calle 54", "NW 54th Street"], "is_demo": true},
+    {"code": "L09", "display_name": "Brasaland Orlando Downtown", "address": "Orange Avenue No. 250", "is_demo": true},
+    {"code": "L10", "display_name": "Brasaland Tampa Hyde Park", "address": "South Howard Avenue No. 715", "is_demo": true},
+    {"code": "L11", "display_name": "Brasaland Bogota Usaquen", "address": "Carrera 7 No. 119-14", "is_demo": true},
+    {"code": "L12", "display_name": "Brasaland Medellin Laureles", "address": "Circular 3 No. 72-36", "is_demo": true},
+    {"code": "L13", "display_name": "Brasaland Cali Ciudad Jardin", "address": "Carrera 105 No. 15-35", "is_demo": true},
+    {"code": "L14", "display_name": "Brasaland Miami Brickell", "address": "Brickell Avenue No. 1100", "is_demo": true}
+  ]
+}

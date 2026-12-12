@@ -46,10 +46,12 @@ def isolated_agent(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 @pytest.fixture
 def rag_mocks() -> Iterator[tuple[MagicMock, MagicMock]]:
+    # Parchear donde el código los mira: nodes.py hace rag.retrieve()
+    # y rag = services.brasaland_api.rag_pipeline (que reexporta desde .rag)
     with (
-        patch("data.pipelines.rag.retrieve") as mock_retrieve,
-        patch("data.pipelines.rag.generate_answer") as mock_generate,
-        patch("data.pipelines.rag.query") as mock_query,
+        patch("services.brasaland_api.rag_pipeline.retrieve") as mock_retrieve,
+        patch("services.brasaland_api.rag_pipeline.generate_answer") as mock_generate,
+        patch("services.brasaland_api.rag_pipeline.query") as mock_query,
     ):
         yield mock_retrieve, mock_generate
         mock_query.assert_not_called()

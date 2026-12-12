@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -39,6 +40,8 @@ from langgraph.graph.state import CompiledStateGraph
 from services.brasaland_api.agent import tracing
 from services.brasaland_api.agent.nodes import (
     generate_node,
+    incident_tool_node,
+    inventory_tool_node,
     memory_evaluate_node,
     no_context_node,
     receive_question_node,
@@ -78,6 +81,8 @@ def define_graph() -> StateGraph:
 
     graph.add_node("receive_question", tracing.traced_node("receive_question", receive_question_node))
     graph.add_node("retrieve", tracing.traced_node("retrieve", retrieve_node))
+    graph.add_node("inventory_tool", tracing.traced_node("inventory_tool", inventory_tool_node))
+    graph.add_node("incident_tool", tracing.traced_node("incident_tool", incident_tool_node))
     graph.add_node("generate", tracing.traced_node("generate", generate_node))
     graph.add_node("no_context", tracing.traced_node("no_context", no_context_node))
     graph.add_node("memory_evaluate", tracing.traced_node("memory_evaluate", memory_evaluate_node))
@@ -86,7 +91,12 @@ def define_graph() -> StateGraph:
     graph.add_conditional_edges(
         "receive_question",
         tracing.traced_edge("route_after_receive", route_after_receive),
-        {"retrieve": "retrieve", "reject": END},
+        {
+            "retrieve": "retrieve",
+            "inventory_tool": "inventory_tool",
+            "incident_tool": "incident_tool",
+            "reject": END,
+        },
     )
     graph.add_conditional_edges(
         "retrieve",
@@ -95,6 +105,8 @@ def define_graph() -> StateGraph:
     )
     graph.add_edge("generate", "memory_evaluate")
     graph.add_edge("no_context", "memory_evaluate")
+    graph.add_edge("inventory_tool", "memory_evaluate")
+    graph.add_edge("incident_tool", "memory_evaluate")
     graph.add_edge("memory_evaluate", END)
     return graph
 
@@ -186,143 +198,56 @@ async def stream_agent_tokens(
     Returns:
         AgentResult con la respuesta final (parcial si se interrumpió).
     """
-    run_id = str(uuid4())
     pubsub = ChatPubSub()
     cancel_event = pubsub.get_cancel_event(session_id)
-    mid = message_id or f"msg_{run_id[:8]}"
+    mid = message_id or f"msg_{uuid4().hex[:8]}"
 
-    tracing.start_run(run_id, question)
-
-    # --- Fase 1: retrieve síncrono (rápido, no genera tokens) ---
+    # SqliteSaver es síncrono; ejecutar el grafo en un hilo evita bloquear
+    # el event loop del WebSocket y evita usar astream() con un saver incompatible.
     try:
-        retrieval_state = support_agent_graph.invoke(
-            {"run_id": run_id, "question": question},
-            _config(run_id),
-            output_keys=["documents", "error"],
-        )
-    except Exception as exc:
-        tracing.finish_run(run_id, status="error", error=f"{type(exc).__name__}: {exc}")
+        result = await asyncio.to_thread(run_agent, question)
+    except AgentRunError as exc:
         await pubsub.publish(session_id, ChatEvent("generation_completed", {
             "session_id": session_id,
             "message_id": mid,
             "status": "error",
         }))
-        return AgentResult(run_id=run_id, answer=None, error=f"{type(exc).__name__}: {exc}")
+        return AgentResult(run_id=exc.run_id, answer=None, error=str(exc))
 
-    if retrieval_state.get("error"):
-        tracing.finish_run(run_id, status="rejected", error=retrieval_state["error"])
+    if result.error or result.answer is None:
         await pubsub.publish(session_id, ChatEvent("generation_completed", {
             "session_id": session_id,
             "message_id": mid,
             "status": "error",
         }))
-        return AgentResult(run_id=run_id, answer=None, error=retrieval_state["error"])
+        return result
 
-    documents = retrieval_state.get("documents", [])
-    no_context = not documents
-
-    # --- Fase 2: generar con streaming ---
     answer_parts: list[str] = []
-    sequence = 0
-
-    # Si no hay contexto, respuesta directa sin LLM
-    if no_context:
-        from services.brasaland_api.agent.nodes import NO_CONTEXT_ANSWER
-        tokens = NO_CONTEXT_ANSWER.split()
-        for token in tokens:
-            if cancel_event.is_set():
-                tracing.finish_run(run_id, status="interrupted", answer=" ".join(answer_parts))
-                await pubsub.publish(session_id, ChatEvent("generation_interrupted", {
-                    "session_id": session_id,
-                    "message_id": mid,
-                    "status": "interrupted",
-                }))
-                return AgentResult(run_id=run_id, answer=" ".join(answer_parts), error="Interrumpido")
-            answer_parts.append(token)
-            await pubsub.publish(session_id, ChatEvent("token_chunk", {
+    response_chunks = re.findall(r"\s+|\S+", result.answer)
+    for sequence, chunk in enumerate(response_chunks):
+        if cancel_event.is_set():
+            await pubsub.publish(session_id, ChatEvent("generation_interrupted", {
                 "session_id": session_id,
-                "token": token + " ",
-                "sequence": sequence,
                 "message_id": mid,
+                "status": "interrupted",
             }))
-            sequence += 1
-            await asyncio.sleep(0)
-
-        full_answer = " ".join(answer_parts)
-        tracing.finish_run(run_id, status="completed", answer=full_answer)
-        await pubsub.publish(session_id, ChatEvent("generation_completed", {
+            return AgentResult(
+                run_id=result.run_id,
+                answer="".join(answer_parts),
+                error="Interrumpido por el usuario",
+            )
+        answer_parts.append(chunk)
+        await pubsub.publish(session_id, ChatEvent("token_chunk", {
             "session_id": session_id,
+            "token": chunk,
+            "sequence": sequence,
             "message_id": mid,
-            "status": "completed",
         }))
-        return AgentResult(run_id=run_id, answer=full_answer)
+        await asyncio.sleep(0)
 
-    # Streaming con LangGraph astream()
-    try:
-        async for chunk in support_agent_graph.astream(
-            {"run_id": run_id, "question": question, "documents": documents},
-            _config(run_id),
-            stream_mode="values",
-        ):
-            # Verificar cancelación
-            if cancel_event.is_set():
-                tracing.finish_run(run_id, status="interrupted", answer=" ".join(answer_parts))
-                await pubsub.publish(session_id, ChatEvent("generation_interrupted", {
-                    "session_id": session_id,
-                    "message_id": mid,
-                    "status": "interrupted",
-                }))
-                return AgentResult(run_id=run_id, answer=" ".join(answer_parts), error="Interrumpido por el usuario")
-
-            if "answer" in chunk:
-                new_answer = chunk["answer"]
-                if not answer_parts:
-                    # Primer chunk con answer completo — diffeamos token por token
-                    # Si el generate_node devuelve la respuesta completa, partimos por palabras
-                    # para simular streaming real (el LLM subyacente podría no soportar token streaming)
-                    words = new_answer.split()
-                    for word in words:
-                        if cancel_event.is_set():
-                            break
-                        answer_parts.append(word)
-                        await pubsub.publish(session_id, ChatEvent("token_chunk", {
-                            "session_id": session_id,
-                            "token": word + " ",
-                            "sequence": sequence,
-                            "message_id": mid,
-                        }))
-                        sequence += 1
-                        await asyncio.sleep(0)
-                    # Si el bucle de palabras se interrumpió, salir
-                    if cancel_event.is_set():
-                        continue
-                answer_parts = new_answer.split() if isinstance(new_answer, str) else answer_parts
-
-            await asyncio.sleep(0)
-
-    except asyncio.CancelledError:
-        tracing.finish_run(run_id, status="interrupted", answer=" ".join(answer_parts))
-        await pubsub.publish(session_id, ChatEvent("generation_interrupted", {
-            "session_id": session_id,
-            "message_id": mid,
-            "status": "interrupted",
-        }))
-        return AgentResult(run_id=run_id, answer=" ".join(answer_parts), error="Interrumpido por cancelación")
-    except Exception as exc:
-        tracing.finish_run(run_id, status="error", error=f"{type(exc).__name__}: {exc}")
-        await pubsub.publish(session_id, ChatEvent("generation_completed", {
-            "session_id": session_id,
-            "message_id": mid,
-            "status": "error",
-        }))
-        return AgentResult(run_id=run_id, answer=" ".join(answer_parts), error=f"{type(exc).__name__}: {exc}")
-
-    # Finalización normal
-    full_answer = " ".join(answer_parts) if answer_parts else ""
-    tracing.finish_run(run_id, status="completed", answer=full_answer)
     await pubsub.publish(session_id, ChatEvent("generation_completed", {
         "session_id": session_id,
         "message_id": mid,
         "status": "completed",
     }))
-    return AgentResult(run_id=run_id, answer=full_answer)
+    return result

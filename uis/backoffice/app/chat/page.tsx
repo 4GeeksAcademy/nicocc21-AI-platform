@@ -4,6 +4,47 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useWebSocketChat } from "./use-websocket-chat";
 
+interface IncidentSummaryRow {
+  id: string;
+  location: string;
+  status: string;
+  priority: string;
+  details: string;
+}
+
+interface IncidentSummary {
+  summaryLines: string[];
+  incidents: IncidentSummaryRow[];
+}
+
+function parseIncidentSummary(content: string): IncidentSummary | null {
+  if (!content.includes("Incidencias en el resumen:")) return null;
+
+  const lines = content.split(/\r?\n/);
+  const incidents = lines.flatMap((line): IncidentSummaryRow[] => {
+    if (!line.startsWith("- ")) return [];
+    // Formato: - INC-XXXX | Sede (LXX) | estado | prioridad PRIORIDAD: título.
+    const [id, location, status, ...rest] = line.slice(2).split(" | ");
+    const description = rest.join(" | ");
+    const prioritySeparator = description.indexOf(":");
+    if (!id || !location || !status || prioritySeparator < 0) return [];
+
+    return [{
+      id,
+      location,
+      status,
+      priority: description.slice(0, prioritySeparator).replace(/^prioridad\s*/i, "").trim(),
+      details: description.slice(prioritySeparator + 1).trim(),
+    }];
+  });
+
+  if (incidents.length === 0) return null;
+  return {
+    summaryLines: lines.filter((line) => line.trim() && !line.startsWith("- ")),
+    incidents,
+  };
+}
+
 export default function ChatPage() {
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const {
@@ -136,22 +177,28 @@ export default function ChatPage() {
             </p>
           ) : (
             <div className="flex flex-col gap-4">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${
-                    msg.role === "user" ? "justify-end" : "justify-start"
-                  }`}
-                >
+              {messages.map((msg) => {
+                const incidentSummary =
+                  msg.role !== "user"
+                    ? parseIncidentSummary(msg.content)
+                    : null;
+
+                return (
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      msg.role === "user"
-                        ? "bg-amber-600 text-stone-950"
-                        : msg.status === "interrupted"
-                          ? "border border-stone-600 bg-stone-800 text-stone-200"
-                          : "border border-stone-600 bg-stone-800 text-stone-200"
+                    key={msg.id}
+                    className={`flex ${
+                      msg.role === "user" ? "justify-end" : "justify-start"
                     }`}
                   >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                        msg.role === "user"
+                          ? "bg-amber-600 text-stone-950"
+                          : msg.status === "interrupted"
+                            ? "border border-stone-600 bg-stone-800 text-stone-200"
+                            : "border border-stone-600 bg-stone-800 text-stone-200"
+                      }`}
+                    >
                     {/* Role label */}
                     {msg.role !== "user" && (
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-amber-400/70">
@@ -159,16 +206,67 @@ export default function ChatPage() {
                       </p>
                     )}
 
-                    {/* Content */}
-                    <div className="whitespace-pre-wrap break-words">
-                      {msg.content}
-                      {msg.role !== "user" &&
-                        msg.status === "streaming" && (
-                          <span className="ml-0.5 inline-block animate-pulse text-amber-400">
-                            ▊
-                          </span>
-                        )}
-                    </div>
+                      {/* Content */}
+                      {incidentSummary ? (
+                        <div className="space-y-3">
+                          <div className="space-y-1 text-xs text-stone-400">
+                            {incidentSummary.summaryLines.map((line, index) => (
+                              <p key={`${msg.id}-summary-${index}`}>{line}</p>
+                            ))}
+                          </div>
+                          <ul className="divide-y divide-stone-700">
+                            {incidentSummary.incidents.map((incident) => {
+                              const prio = incident.priority.toLowerCase();
+                              const borderColor = prio.includes("critic")
+                                ? "border-red-500"
+                                : prio.includes("alta")
+                                  ? "border-orange-500"
+                                  : prio.includes("media")
+                                    ? "border-amber-500"
+                                    : "border-stone-500";
+                              const prioColor = prio.includes("critic")
+                                ? "bg-red-500/15 text-red-300 ring-1 ring-inset ring-red-500/30"
+                                : prio.includes("alta")
+                                  ? "bg-orange-500/15 text-orange-300 ring-1 ring-inset ring-orange-500/30"
+                                  : prio.includes("media")
+                                    ? "bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-500/30"
+                                    : "bg-stone-700 text-stone-400";
+                              return (
+                              <li key={`${msg.id}-${incident.id}`} className={`border-l-2 ${borderColor} py-3 pl-3 first:pt-1`}>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-stone-100">{incident.id}</span>
+                                  <span className={`rounded-full px-2 py-0.5 text-[11px] ${
+                                    incident.status.toLowerCase().includes("seguimiento")
+                                      ? "bg-amber-500/10 text-amber-300"
+                                      : incident.status.toLowerCase() === "abierta"
+                                        ? "bg-rose-500/10 text-rose-300"
+                                        : incident.status.toLowerCase() === "resuelta"
+                                          ? "bg-emerald-500/10 text-emerald-300"
+                                          : "bg-stone-700 text-stone-300"
+                                  }`}>
+                                    {incident.status}
+                                  </span>
+                                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${prioColor}`}>
+                                    {incident.priority}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-stone-100">{incident.details}</p>
+                                <p className="mt-1 text-xs text-stone-400">{incident.location}</p>
+                              </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      ) : (
+                        <div className="whitespace-pre-wrap break-words">
+                          {msg.content}
+                          {msg.role !== "user" && msg.status === "streaming" && (
+                            <span className="ml-0.5 inline-block animate-pulse text-amber-400">
+                              ▊
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                     {/* Status badges */}
                     {msg.status === "interrupted" && (
@@ -177,9 +275,10 @@ export default function ChatPage() {
                         <span>Interrumpido</span>
                       </div>
                     )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               <div ref={messagesEndRef} />
             </div>
           )}
