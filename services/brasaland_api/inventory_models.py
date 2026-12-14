@@ -49,6 +49,14 @@ class Ingredient(SQLModel, table=True):
     entries: List["IngredientEntry"] = Relationship(back_populates="ingredient")
     exits: List["IngredientExit"] = Relationship(back_populates="ingredient")
 
+class IngredientPrice(SQLModel, table=True):
+    __tablename__ = "ingredient_prices"
+
+    ingredient_id: int = Field(foreign_key="ingredients.id", primary_key=True)
+    currency: str = Field(primary_key=True)
+    unit_price: Decimal = Field(sa_type=Numeric(22, 2))
+
+
 class IngredientEntry(SQLModel, table=True):
     """Entrega de ingredientes recibida de un proveedor (incrementa stock)."""
 

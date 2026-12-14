@@ -7,6 +7,10 @@ Categorías y razones alineadas con el contexto de Hito 5:
 
 from __future__ import annotations
 
+INGREDIENT_PRICES_SEED = [
+    {"sku": "BRS-BEEF-001", "currency": "COP", "unit_price": "20000"},
+]
+
 INGREDIENTS_SEED = [
     {
         "name": "Falda de ternera",

@@ -22,12 +22,27 @@ if _env_path.exists():
 from sqlmodel import Session, select
 
 from services.brasaland_api.database import create_db_and_tables, engine
-from services.brasaland_api.inventory_models import Ingredient, IngredientEntry, IngredientExit
+from services.brasaland_api.inventory_models import Ingredient, IngredientEntry, IngredientExit, IngredientPrice
 from services.brasaland_api.inventory_seed_data import (
     INGREDIENT_ENTRIES_SEED,
     INGREDIENT_EXITS_SEED,
+    INGREDIENT_PRICES_SEED,
     INGREDIENTS_SEED,
 )
+
+
+def seed_default_prices(session: Session) -> None:
+    for payload in INGREDIENT_PRICES_SEED:
+        ingredient = session.exec(select(Ingredient).where(Ingredient.sku == payload["sku"])).first()
+        if ingredient is None or ingredient.id is None:
+            continue
+        if session.get(IngredientPrice, (ingredient.id, payload["currency"])) is None:
+            session.add(IngredientPrice(
+                ingredient_id=ingredient.id,
+                currency=payload["currency"],
+                unit_price=payload["unit_price"],
+            ))
+    session.commit()
 
 
 def run_inventory_seed(verbose: bool = True) -> tuple[int, int, int]:
@@ -36,6 +51,7 @@ def run_inventory_seed(verbose: bool = True) -> tuple[int, int, int]:
     with Session(engine) as session:
         existing_count = len(session.exec(select(Ingredient)).all())
         if existing_count > 0:
+            seed_default_prices(session)
             if verbose:
                 print(f"Seed de inventario omitido: ya existen {existing_count} ingredientes")
             return 0, existing_count, len(INGREDIENTS_SEED)
@@ -62,6 +78,7 @@ def run_inventory_seed(verbose: bool = True) -> tuple[int, int, int]:
             )
 
         session.commit()
+        seed_default_prices(session)
 
     inserted = len(INGREDIENTS_SEED)
 

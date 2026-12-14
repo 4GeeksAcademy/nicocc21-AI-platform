@@ -13,6 +13,7 @@ import { navigationTelemetry } from "../telemetry-instrumentation";
 import { telemetryService } from "../telemetry";
 import type {
   Ingredient,
+  IngredientPrice,
   IngredientEntryCreate,
   IngredientEntryOut,
   IngredientExitCreate,
@@ -70,6 +71,24 @@ async function handleResponse<T>(response: Response): Promise<T> {
 export async function fetchProducts(): Promise<Ingredient[]> {
   const res = await inventoryFetch(`${API_BASE}/products`, { cache: "no-store" });
   return handleResponse<Ingredient[]>(res);
+}
+
+export async function fetchIngredientPrices(): Promise<IngredientPrice[]> {
+  const res = await inventoryFetch(`${API_BASE}/prices`, { cache: "no-store" });
+  return handleResponse<IngredientPrice[]>(res);
+}
+
+export async function updateIngredientPrice(
+  productId: number,
+  currency: IngredientPrice["currency"],
+  unitPrice: string,
+): Promise<IngredientPrice> {
+  const res = await inventoryFetch(`${API_BASE}/products/${productId}/prices/${currency}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ unit_price: unitPrice }),
+  });
+  return handleResponse<IngredientPrice>(res);
 }
 
 export async function fetchProduct(id: number, locationId?: number): Promise<Ingredient> {
@@ -133,4 +152,12 @@ export async function createOutboundOrder(
 export async function fetchOrders(): Promise<InventoryOrder[]> {
   const res = await inventoryFetch(`${API_BASE}/orders`, { cache: "no-store" });
   return handleResponse<InventoryOrder[]>(res);
+}
+
+export async function fetchOrderUsers(): Promise<Record<string, string>> {
+  const res = await inventoryFetch(`${API_BASE}/orders/users`, {
+    cache: "no-store",
+    headers: authHeaders(),
+  });
+  return handleResponse<Record<string, string>>(res);
 }

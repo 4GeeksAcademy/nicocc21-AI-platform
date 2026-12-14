@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fetchOrders } from "../lib";
+import { fetchOrders, fetchOrderUsers } from "../lib";
 import Link from "next/link";
 import type { InventoryOrder } from "../types";
 
 export default function OrdersHistoryPage() {
   const [orders, setOrders] = useState<InventoryOrder[]>([]);
+  const [users, setUsers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -14,8 +15,9 @@ export default function OrdersHistoryPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchOrders();
+      const [data, userData] = await Promise.all([fetchOrders(), fetchOrderUsers()]);
       setOrders(data);
+      setUsers(userData);
     } catch {
       setError("No se pudieron cargar las órdenes.");
     } finally {
@@ -134,10 +136,8 @@ export default function OrdersHistoryPage() {
                       minute: "2-digit",
                     })}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-stone-500">
-                    {order.user_uuid
-                      ? `${order.user_uuid.slice(0, 8)}…`
-                      : "—"}
+                  <td className="px-4 py-3 text-stone-400">
+                    {users[order.user_uuid] ?? "Usuario no disponible"}
                   </td>
                 </tr>
               ))}

@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { getToken } from "@brasaland/auth-client";
 import { useWorkflowTelemetry } from "../../components/use-workflow-telemetry";
 
 type SupplierStatus = "active" | "suspended";
@@ -52,6 +53,11 @@ const initialFormState: CreateSupplierForm = {
   contact_email: "",
   notes: "",
 };
+
+function authHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -109,7 +115,7 @@ export default function SuppliersDirectory({
   const createWorkflow = useWorkflowTelemetry("supplier_create");
   const rateWorkflow = useWorkflowTelemetry("supplier_rate_update");
   const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -129,48 +135,49 @@ export default function SuppliersDirectory({
 
   const suspendedCount = suppliers.length - activeCount;
 
-  async function loadSuppliers(
+  const loadSuppliers = useCallback((
     nextCountryFilter: "" | Country = countryFilter,
     nextCategoryFilter: "" | (typeof CATEGORIES)[number] = categoryFilter
-  ) {
-    setLoading(true);
-    setError(null);
+  ) => {
+    const params = new URLSearchParams();
+    if (nextCountryFilter) params.set("country", nextCountryFilter);
+    if (nextCategoryFilter) params.set("category", nextCategoryFilter);
 
-    try {
-      const params = new URLSearchParams();
-      if (nextCountryFilter) params.set("country", nextCountryFilter);
-      if (nextCategoryFilter) params.set("category", nextCategoryFilter);
-
-      const query = params.toString();
-      const endpoint = query ? `/api/suppliers?${query}` : "/api/suppliers";
-      const response = await fetch(endpoint, { cache: "no-store" });
-      const payload = (await response.json()) as Supplier[] | { error?: string; detail?: string };
-
-      if (!response.ok) {
+    const query = params.toString();
+    const endpoint = query ? `/api/suppliers?${query}` : "/api/suppliers";
+    return fetch(endpoint, { cache: "no-store", headers: authHeaders() })
+      .then(async (response) => {
+        const payload = (await response.json()) as Supplier[] | { error?: string; detail?: string };
+        if (!response.ok) {
+          setSuppliers([]);
+          setError(normalizeError(payload, "No se pudieron cargar los proveedores."));
+          return;
+        }
+        setError(null);
+        setSuppliers(payload as Supplier[]);
+      })
+      .catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : "No se pudo conectar con la API de proveedores.";
         setSuppliers([]);
-        setError(normalizeError(payload, "No se pudieron cargar los proveedores."));
-        return;
-      }
+        setError(message);
+      })
+      .finally(() => setLoading(false));
+  }, [countryFilter, categoryFilter]);
 
-      setSuppliers(payload as Supplier[]);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "No se pudo conectar con la API de proveedores.";
-      setSuppliers([]);
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  useEffect(() => {
+    void loadSuppliers();
+  }, [loadSuppliers]);
 
   function onChangeCountryFilter(next: "" | Country) {
+    setLoading(true);
+    setError(null);
     setCountryFilter(next);
-    void loadSuppliers(next, categoryFilter);
   }
 
   function onChangeCategoryFilter(next: "" | (typeof CATEGORIES)[number]) {
+    setLoading(true);
+    setError(null);
     setCategoryFilter(next);
-    void loadSuppliers(countryFilter, next);
   }
 
   function onCategoryToggle(category: (typeof CATEGORIES)[number]) {
@@ -211,6 +218,7 @@ export default function SuppliersDirectory({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
           ...createWorkflow.headers(),
         },
         body: JSON.stringify(payload),
@@ -265,6 +273,7 @@ export default function SuppliersDirectory({
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
           ...rateWorkflow.headers(),
         },
         body: JSON.stringify({ rate_per_unit: parsed }),
@@ -301,6 +310,7 @@ export default function SuppliersDirectory({
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          ...authHeaders(),
         },
         body: JSON.stringify({ status: nextStatus }),
       });
@@ -332,6 +342,7 @@ export default function SuppliersDirectory({
     try {
       const response = await fetch(`/api/suppliers/${supplier.id}`, {
         method: "DELETE",
+        headers: authHeaders(),
       });
 
       const payload = (await response.json()) as { message?: string; error?: string; detail?: string };
@@ -443,7 +454,7 @@ export default function SuppliersDirectory({
               <span className="mb-1 block text-stone-300">Tarifa por unidad</span>
               <input
                 required
-                min="0.0000001"
+                min="0.01"
                 step="0.01"
                 type="number"
                 placeholder={form.currency === "COP" ? "Ej: 28500" : "Ej: 45.50"}
@@ -559,7 +570,7 @@ export default function SuppliersDirectory({
             <input
               autoFocus
               type="number"
-              min="0.0000001"
+              min="0.01"
               step="0.01"
               value={editingRate.value}
               disabled={creating}

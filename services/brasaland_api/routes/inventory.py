@@ -28,8 +28,9 @@ from sqlmodel import Session, select
 
 from services.brasaland_api.auth import get_current_user
 from services.brasaland_api.cache import cache, cached
-from services.brasaland_api.database import get_db, get_supplier_by_id
-from services.brasaland_api.inventory_models import Ingredient, IngredientEntry, IngredientExit, IngredientLocation
+from services.brasaland_api.database import get_db, get_profile_by_user_id, get_supplier_by_id, get_user_by_id
+from services.brasaland_api.inventory_models import Ingredient, IngredientEntry, IngredientExit, IngredientLocation, IngredientPrice
+from services.brasaland_api.inventory_seed_data import SEED_KITCHEN_STAFF_UUID, SEED_OPS_SUPERVISOR_UUID
 from services.brasaland_api.inventory_telemetry import (
     canonical_unit, event_context, inventory_base, location_for, locations,
     make_event, money, price_variance, workflow_completed,
@@ -41,6 +42,8 @@ from services.brasaland_api.schemas import (
     IngredientExitCreate,
     IngredientExitOut,
     IngredientOut,
+    IngredientPriceOut,
+    IngredientPriceUpdate,
 )
 
 router = APIRouter(prefix="/inventory", tags=["Inventory"])
@@ -181,6 +184,32 @@ def _lock_ingredient(session: Session, ingredient_id: int) -> Ingredient:
 # =============================================================================
 # Products — GET listado con filtros
 # =============================================================================
+
+
+@router.get("/prices", response_model=list[IngredientPriceOut])
+def list_prices(session: Session = Depends(get_db)) -> list[IngredientPrice]:
+    return list(session.exec(select(IngredientPrice)).all())
+
+
+@router.patch("/products/{product_id}/prices/{currency}", response_model=IngredientPriceOut)
+def set_price(
+    product_id: int,
+    currency: Literal["COP", "USD"],
+    payload: IngredientPriceUpdate,
+    session: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+) -> IngredientPrice:
+    if session.get(Ingredient, product_id) is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    price = session.get(IngredientPrice, (product_id, currency))
+    if price is None:
+        price = IngredientPrice(ingredient_id=product_id, currency=currency, unit_price=payload.unit_price)
+    else:
+        price.unit_price = payload.unit_price
+    session.add(price)
+    session.commit()
+    session.refresh(price)
+    return price
 
 
 @router.get("/locations", response_model=list[dict[str, object]])
@@ -493,6 +522,33 @@ def create_outbound(
 # =============================================================================
 # Orders — listado combinado (entradas + salidas)
 # =============================================================================
+
+
+@router.get("/orders/users", response_model=dict[str, str])
+def list_order_users(
+    session: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+) -> dict[str, str]:
+    user_ids = set(session.exec(select(IngredientEntry.user_uuid)).all())
+    user_ids.update(session.exec(select(IngredientExit.user_uuid)).all())
+    demo_ids = {SEED_OPS_SUPERVISOR_UUID, SEED_KITCHEN_STAFF_UUID}
+    labels: dict[str, str] = {}
+    for user_id in user_ids:
+        if user_id in demo_ids:
+            labels[user_id] = "Datos de ejemplo"
+        elif user_id.isascii() and user_id.isdecimal():
+            user = get_user_by_id(int(user_id))
+            if user is None:
+                continue
+            profile = get_profile_by_user_id(int(user_id))
+            name = (profile or {}).get("full_name", "").strip()
+            if name:
+                labels[user_id] = name
+            elif current_user.get("role") == "admin" or str(current_user.get("id")) == user_id:
+                labels[user_id] = user["email"]
+            else:
+                labels[user_id] = "Usuario sin nombre"
+    return labels
 
 
 @router.get(

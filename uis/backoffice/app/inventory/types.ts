@@ -48,6 +48,12 @@ export interface IngredientCreate {
   frecuencia_rotacion_dias?: number;
 }
 
+export interface IngredientPrice {
+  ingredient_id: number;
+  currency: "COP" | "USD";
+  unit_price: string;
+}
+
 // ─── IngredientEntry (inbound) ──────────────────────────────────
 
 export interface IngredientEntryCreate {

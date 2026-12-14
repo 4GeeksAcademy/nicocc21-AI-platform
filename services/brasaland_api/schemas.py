@@ -79,6 +79,17 @@ class IngredientOut(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class IngredientPriceUpdate(BaseModel):
+    unit_price: Decimal = Field(gt=0, max_digits=22, decimal_places=2)
+
+
+class IngredientPriceOut(IngredientPriceUpdate):
+    model_config = ConfigDict(from_attributes=True)
+
+    ingredient_id: int
+    currency: Literal["COP", "USD"]
+
+
 class InventoryMovementBase(BaseModel):
     """Campos comunes de cualquier movimiento de inventario (entrada o salida).
 

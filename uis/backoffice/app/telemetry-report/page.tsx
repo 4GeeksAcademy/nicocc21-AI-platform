@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import ExecutiveReport from "./ExecutiveReport";
 
 // Página de reporte de telemetría — Fase 3
 // Muestra 4 métricas: eventos/día, tasa de error, latencia, auth failures.
@@ -105,7 +107,7 @@ function DataTable({
   );
 }
 
-export default function TelemetryReportPage() {
+function TechnicalReport() {
   const [report, setReport] = useState<TelemetryReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -129,7 +131,7 @@ export default function TelemetryReportPage() {
   // Carga inicial
   useEffect(() => {
     const controller = new AbortController();
-    load(controller.signal);
+    void Promise.resolve().then(() => load(controller.signal));
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -143,23 +145,21 @@ export default function TelemetryReportPage() {
             Observabilidad Brasaland
           </p>
           <h1 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
-            Reporte de telemetría
+            Salud y actividad del sistema
           </h1>
           <p className="mt-4 max-w-3xl text-sm text-stone-300 sm:text-base">
-            Métricas técnicas/operacionales obtenidas del bus de telemetría.
-            Las métricas se calculan sobre el período seleccionado y se cachean
-            60 segundos en el backend.
+            Una visión general de la actividad y el funcionamiento de la aplicación.
           </p>
         </header>
 
         {/* Navegación */}
         <nav className="mt-6 flex flex-wrap gap-3 text-sm">
-          <a
+          <Link
             href="/"
             className="rounded-full border border-stone-700 px-4 py-2 text-stone-200 transition hover:border-fuchsia-300 hover:text-fuchsia-200"
           >
             Volver al panel principal
-          </a>
+          </Link>
           <button
             onClick={() => load()}
             className="rounded-full border border-fuchsia-300/60 bg-fuchsia-300/10 px-4 py-2 font-bold text-fuchsia-200 transition hover:bg-fuchsia-300/20"
@@ -225,12 +225,12 @@ export default function TelemetryReportPage() {
 
             {/* ── Métrica 1: Eventos por día ── */}
             <section className="mt-8 rounded-2xl border border-stone-700 bg-stone-900 p-6">
-              <h2 className="text-xl font-extrabold text-fuchsia-200">Eventos por día</h2>
+              <h2 className="text-xl font-extrabold text-fuchsia-200">Actividad diaria</h2>
               <p className="mt-1 text-xs text-stone-400">
                 Volumen diario de eventos agrupado por tipo.
               </p>
               {report.metrics.events_per_day.length === 0 ? (
-                <p className="mt-4 text-sm text-stone-500">No hay eventos en el período seleccionado.</p>
+                <p className="mt-4 text-sm text-stone-500">Aún no hay actividad registrada en este período. Cuando los usuarios usen la aplicación, verás aquí los datos.</p>
               ) : (
                 <DataTable
                   headers={["Fecha", "Tipo de evento", "Cantidad"]}
@@ -311,4 +311,8 @@ export default function TelemetryReportPage() {
       </main>
     </div>
   );
+}
+
+export default function TelemetryReportPage() {
+  return <ExecutiveReport technicalReport={TechnicalReport} />;
 }

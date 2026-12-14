@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { fetchProducts } from "../lib";
-import type { Ingredient } from "../types";
+import { fetchIngredientPrices, fetchProducts, updateIngredientPrice } from "../lib";
+import type { Ingredient, IngredientPrice } from "../types";
 
 /*
  * Umbrales de stock (documentados):
@@ -29,6 +29,9 @@ function stockLabel(item: Ingredient): string {
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Ingredient[]>([]);
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [savingPrice, setSavingPrice] = useState<string | null>(null);
+  const [priceMessage, setPriceMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,8 +60,9 @@ export default function ProductsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchProducts();
+      const [data, priceData] = await Promise.all([fetchProducts(), fetchIngredientPrices()]);
       setProducts(data);
+      setPrices(Object.fromEntries(priceData.map((price) => [`${price.ingredient_id}-${price.currency}`, price.unit_price])));
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Error al cargar productos";
       setError(message);
@@ -70,6 +74,26 @@ export default function ProductsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function savePrice(productId: number, currency: IngredientPrice["currency"]) {
+    const key = `${productId}-${currency}`;
+    const value = prices[key] ?? "";
+    if (!value || !Number.isSafeInteger(Number(value)) || Number(value) < 1) {
+      setPriceMessage("Introduce un precio entero mayor que cero.");
+      return;
+    }
+    setSavingPrice(key);
+    setPriceMessage(null);
+    try {
+      const saved = await updateIngredientPrice(productId, currency, value);
+      setPrices((current) => ({ ...current, [key]: saved.unit_price }));
+      setPriceMessage("Precio guardado.");
+    } catch (err: unknown) {
+      setPriceMessage(err instanceof Error ? err.message : "No se pudo guardar el precio.");
+    } finally {
+      setSavingPrice(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -117,6 +141,8 @@ export default function ProductsPage() {
         </Link>
       </nav>
 
+      {priceMessage && <p role="status" className="text-sm text-stone-200">{priceMessage}</p>}
+
       {products.length === 0 ? (
         <div className="rounded-xl border border-stone-700 bg-stone-900 p-8 text-center">
           <p className="text-stone-400">No hay productos registrados en el inventario.</p>
@@ -131,6 +157,8 @@ export default function ProductsPage() {
                 <th className="px-4 py-3 font-semibold">Categoría</th>
                 <th className="px-4 py-3 font-semibold">País</th>
                 <th className="px-4 py-3 font-semibold">Unidad</th>
+                <th className="px-4 py-3 font-semibold">Precio COP</th>
+                <th className="px-4 py-3 font-semibold">Precio USD</th>
                 <th className="px-4 py-3 font-semibold text-right">Stock actual</th>
                 <th className="px-4 py-3 font-semibold">Estado</th>
                 <th className="px-4 py-3" />
@@ -151,6 +179,27 @@ export default function ProductsPage() {
                   <td className="px-4 py-3 text-white">{item.category}</td>
                   <td className="px-4 py-3 text-white">{item.country}</td>
                   <td className="px-4 py-3 text-white">{item.unit}</td>
+                  {(["COP", "USD"] as const).map((currency) => {
+                    const key = `${item.id}-${currency}`;
+                    return (
+                      <td key={currency} className="px-4 py-3">
+                        <div className="flex gap-2">
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={prices[key] ?? ""}
+                            onChange={(event) => setPrices((current) => ({ ...current, [key]: event.target.value }))}
+                            aria-label={`Precio ${currency} de ${item.name}`}
+                            className="w-28 rounded border border-stone-600 bg-stone-950 px-2 py-1 text-white"
+                          />
+                          <button type="button" disabled={savingPrice !== null} onClick={() => void savePrice(item.id, currency)} className="rounded border border-stone-600 px-2 py-1 text-stone-200 disabled:opacity-50">
+                            Guardar
+                          </button>
+                        </div>
+                      </td>
+                    );
+                  })}
                   <td className="px-4 py-3 text-right font-bold text-white">
                     {item.current_stock}
                   </td>
