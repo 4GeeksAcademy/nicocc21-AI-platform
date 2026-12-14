@@ -1,19 +1,19 @@
 import { FechaEspecial, Insumo, Local, MovimientoFinanciero } from "./types";
 
 const ciudades = [
-  "Bogota",
   "Medellin",
-  "Cali",
-  "Barranquilla",
-  "Cartagena",
-  "Bucaramanga",
-  "Pereira",
+  "Medellin",
+  "Medellin",
+  "Medellin",
+  "Medellin",
+  "Medellin",
+  "Medellin",
   "Miami",
-  "Orlando",
-  "Tampa",
-  "Bogota",
-  "Medellin",
-  "Cali",
+  "Miami",
+  "Miami",
+  "Miami",
+  "Miami",
+  "Miami",
   "Miami",
 ];
 
@@ -29,7 +29,9 @@ export const movimientos: MovimientoFinanciero[] = locales.flatMap((local, local
   return Array.from({ length: 10 }, (_, i) => {
     const dia = (i % 28) + 1;
     const esEntrada = i % 2 === 0;
-    const base = 1_000_000 + localIndex * 50_000 + i * 20_000;
+    const base = local.ciudad === "Miami"
+      ? 250 + (localIndex - 7) * 12.5 + i * 5
+      : 1_000_000 + localIndex * 50_000 + i * 20_000;
 
     return {
       id: `M-${local.id}-${i + 1}`,

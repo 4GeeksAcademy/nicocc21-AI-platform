@@ -57,8 +57,8 @@ export default function InboundOrderPage() {
     setError(null);
 
     const parsedQty = Number(quantity);
-    if (!quantity || !Number.isFinite(parsedQty) || parsedQty <= 0) {
-      setError("La cantidad debe ser un número positivo.");
+    if (!quantity || !Number.isSafeInteger(parsedQty) || parsedQty < 1) {
+      setError("La cantidad debe ser un número entero de al menos 1.");
       return;
     }
 
@@ -67,8 +67,8 @@ export default function InboundOrderPage() {
       setError("El local debe estar entre 1 y 14.");
       return;
     }
-    if (!supplierId || !unitPrice || !Number.isFinite(Number(unitPrice)) || Number(unitPrice) <= 0) {
-      setError("Selecciona un proveedor y un precio positivo.");
+    if (!supplierId || !unitPrice || !Number.isSafeInteger(Number(unitPrice)) || Number(unitPrice) < 1) {
+      setError("Selecciona un proveedor y un precio entero de al menos 1.");
       return;
     }
 
@@ -101,6 +101,13 @@ export default function InboundOrderPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
+      <button
+        type="button"
+        onClick={() => router.back()}
+        className="text-sm font-semibold text-stone-300 hover:text-white"
+      >
+        ← Volver
+      </button>
       <div>
         <h2 className="text-2xl font-extrabold text-amber-200">Registrar entrada</h2>
         <p className="text-sm text-stone-400">
@@ -147,10 +154,12 @@ export default function InboundOrderPage() {
           <input
             required
             type="number"
-            min="0.01"
-            step="0.01"
+            min="1"
+            step="1"
             value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
+            onChange={(event) => {
+              if (/^\d*$/.test(event.target.value)) setQuantity(event.target.value);
+            }}
             placeholder="Ej: 50"
             className="w-full rounded-lg border border-stone-600 bg-stone-950 px-3 py-2 text-stone-100"
           />
@@ -174,8 +183,10 @@ export default function InboundOrderPage() {
         <label className="block text-sm">
           <span className="mb-1 block text-stone-300">Precio unitario ({selectedLocation?.currency ?? ""})</span>
           <input
-            required type="number" min="0.01" step="0.01" value={unitPrice}
-            onChange={(event) => setUnitPrice(event.target.value)}
+            required type="number" min="1" step="1" value={unitPrice}
+            onChange={(event) => {
+              if (/^\d*$/.test(event.target.value)) setUnitPrice(event.target.value);
+            }}
             className="w-full rounded-lg border border-stone-600 bg-stone-950 px-3 py-2 text-stone-100"
           />
         </label>

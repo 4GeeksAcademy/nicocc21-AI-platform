@@ -8,11 +8,19 @@ import {
   movimientos,
 } from "@brasaland/sample-data";
 
-const moneda = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0,
-});
+const monedas = {
+  COP: new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    currencyDisplay: "code",
+    maximumFractionDigits: 0,
+  }),
+  USD: new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "code",
+  }),
+};
 
 const clasePrioridad = (prioridad: string): string => {
   if (prioridad === "critica") return "border-red-500 bg-red-950";
@@ -28,7 +36,11 @@ export default function BackofficePage() {
   const reportes = generarReporteFinancieroPorLocal(movimientos, locales, {
     desde: inicioMes,
     hasta: finMes,
-  }).sort((a, b) => b.balance - a.balance);
+  }).sort((a, b) => {
+    const ciudadA = locales.find((local) => local.id === a.localId)?.ciudad ?? "";
+    const ciudadB = locales.find((local) => local.id === b.localId)?.ciudad ?? "";
+    return ciudadA.localeCompare(ciudadB) || b.balance - a.balance;
+  });
 
   const fechaAnalisis = new Date(2026, 1, 14);
   const alertas = generarAlertasInventario(
@@ -51,21 +63,17 @@ export default function BackofficePage() {
               <h1 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
                 Panel interno de control financiero e inventarios
               </h1>
-              <p className="mt-4 max-w-3xl text-sm text-stone-300 sm:text-base">
-                Plataforma interna para Dirección Ejecutiva y Jefatura de
-                Inventarios. Datos generados desde la lógica de negocio del Hito 2.
-              </p>
             </div>
             <div className="flex gap-2 text-sm">
               <a
                 href="/account/profile"
-                className="rounded-full border border-stone-500 bg-stone-800 px-3 py-1.5 text-stone-200 transition hover:bg-stone-700"
+                className="flex items-center justify-center rounded-full border border-stone-500 bg-stone-800 px-3 py-1.5 text-center text-stone-200 transition hover:bg-stone-700"
               >
                 Mi perfil
               </a>
               <a
                 href="/logout"
-                className="rounded-full border border-red-400/50 bg-red-950 px-3 py-1.5 text-red-200 transition hover:bg-red-900"
+                className="flex items-center justify-center rounded-full border border-red-400/50 bg-red-950 px-3 py-1.5 text-center text-red-200 transition hover:bg-red-900"
               >
                 Cerrar sesión
               </a>
@@ -76,31 +84,31 @@ export default function BackofficePage() {
               href="/inventory/products"
               className="rounded-full border border-emerald-300/60 bg-emerald-300/10 px-4 py-2 font-bold text-emerald-200 transition hover:bg-emerald-300/20"
             >
-              Ir al panel de inventario
+              Inventarios
             </a>
             <a
               href="/suppliers"
               className="rounded-full border border-stone-500 bg-stone-800 px-4 py-2 font-bold text-stone-200 transition hover:bg-stone-700"
             >
-              Ir al directorio de proveedores
+              Proveedores
             </a>
             <a
               href="/inventory/orders"
               className="rounded-full border border-cyan-300/60 bg-cyan-300/10 px-4 py-2 font-bold text-cyan-200 transition hover:bg-cyan-300/20"
             >
-              Ver movimientos de insumos
+              Insumos
             </a>
             <a
               href="/incidencias"
               className="rounded-full border border-stone-500 bg-stone-800 px-4 py-2 font-bold text-stone-200 transition hover:bg-stone-700"
             >
-              Ir al analizador de incidencias
+              Incidencias
             </a>
             <a
               href="/telemetry-report"
               className="rounded-full border border-fuchsia-300/60 bg-fuchsia-300/10 px-4 py-2 font-bold text-fuchsia-200 transition hover:bg-fuchsia-300/20"
             >
-              Ver reporte de telemetría
+              Telemetría
             </a>
             <a
               href="/chat"
@@ -133,6 +141,7 @@ export default function BackofficePage() {
               <tbody>
                 {reportes.map((r) => {
                   const local = locales.find((l) => l.id === r.localId);
+                  const moneda = local?.ciudad === "Miami" ? monedas.USD : monedas.COP;
                   return (
                     <tr
                       key={r.localId}
@@ -195,13 +204,6 @@ export default function BackofficePage() {
           </ul>
         </section>
 
-        {/* Footer */}
-        <footer className="mt-8 text-center text-xs text-stone-600">
-          <p>
-            Fuente: <code>src/hito2/</code> — Importado desde la ubicación
-            original del monorepo. Sin código duplicado.
-          </p>
-        </footer>
       </main>
     </div>
   );
